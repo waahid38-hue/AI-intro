@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chip Supply Chain</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f0f13;
+    color: #e8e8f0;
+    padding: 32px 24px;
+    min-height: 100vh;
+  }
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 6px;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 36px;
+  }
+  .chain {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 1160px;
+    margin: 0 auto;
+  }
+
+  /* ── Layer rows ── */
+  .layer {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+  .layer-desc {
+    width: 210px;
+    min-width: 210px;
+    flex-shrink: 0;
+    padding: 10px 12px 10px 0;
+    display: flex;
+    align-items: center;
+  }
+  .layer-desc-inner {
+    background: #0c0c18;
+    border: 1px solid #1c1c2c;
+    border-radius: 9px;
+    padding: 10px 12px;
+    width: 100%;
+  }
+  .layer-desc-inner .desc-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #444;
+    margin-bottom: 5px;
+  }
+  .layer-desc-inner .desc-body {
+    font-size: 11px;
+    line-height: 1.55;
+    color: #666;
+  }
+
+  .layer-label {
+    width: 120px;
+    min-width: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 16px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #555;
+    flex-shrink: 0;
+    line-height: 1.4;
+    text-align: right;
+  }
+  .layer-content {
+    flex: 1;
+    display: flex;
+    gap: 10px;
+    padding: 12px 0;
+    align-items: flex-start;
+    border-left: 2px solid #1e1e2e;
+    padding-left: 20px;
+    position: relative;
+    flex-wrap: wrap;
+  }
+  .layer-content::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #1e1e2e;
+    border: 2px solid #333;
+  }
+
+  /* ── Arrows ── */
+  .arrow {
+    display: flex;
+    align-items: center;
+  }
+  .arrow-desc-spacer { width: 210px; min-width: 210px; flex-shrink: 0; }
+  .arrow-spacer { width: 120px; min-width: 120px; flex-shrink: 0; }
+  .arrow-line {
+    flex: 1;
+    padding-left: 20px;
+    border-left: 2px solid #1e1e2e;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    color: #333;
+    font-size: 18px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    border-radius: 10px;
+    padding: 11px 14px;
+    cursor: default;
+    transition: transform 0.15s, box-shadow 0.15s;
+    border: 1px solid transparent;
+    position: relative;
+    min-width: 148px;
+    max-width: 200px;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 10;
+  }
+  .card .ticker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+    opacity: 0.75;
+  }
+  .card .name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+  .card .role {
+    font-size: 11px;
+    line-height: 1.4;
+    opacity: 0.7;
+  }
+  .card .you-own {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.6);
+  }
+
+  /* ── Layer color themes ── */
+  .l_eda { background: #1f0a14; border-color: #7a1a40; }
+  .l_eda .ticker { color: #f9a8d4; }
+  .l_eda-dot::before { background: #7a1a40 !important; border-color: #f9a8d4 !important; }
+
+  .l1 { background: #1a1040; border-color: #3d2fa0; }
+  .l1 .ticker { color: #a78bfa; }
+  .l1-dot::before { background: #3d2fa0 !important; border-color: #7c6fe0 !important; }
+
+  .l_asic { background: #0f0d28; border-color: #3525a8; }
+  .l_asic .ticker { color: #818cf8; }
+  .l_asic-dot::before { background: #3525a8 !important; border-color: #818cf8 !important; }
+
+  .l2 { background: #0d2235; border-color: #1a5a8a; }
+  .l2 .ticker { color: #38bdf8; }
+  .l2-dot::before { background: #1a5a8a !important; border-color: #38bdf8 !important; }
+  .l2-highlight { background: #0d2a40; border-color: #0ea5e9; box-shadow: 0 0 0 1px #0ea5e9; }
+
+  .l_equip { background: #1a1200; border-color: #7a5500; }
+  .l_equip .ticker { color: #fbbf24; }
+  .l_equip-dot::before { background: #7a5500 !important; border-color: #fbbf24 !important; }
+  .l_equip-highlight { background: #1f1600; border-color: #ca8a04; box-shadow: 0 0 0 1px #ca8a04; }
+
+  .l3 { background: #1a2810; border-color: #3a6020; }
+  .l3 .ticker { color: #86efac; }
+  .l3-dot::before { background: #3a6020 !important; border-color: #86efac !important; }
+
+  .l4 { background: #201510; border-color: #7a3a10; }
+  .l4 .ticker { color: #fb923c; }
+  .l4-dot::before { background: #7a3a10 !important; border-color: #fb923c !important; }
+
+  .l_net { background: #061818; border-color: #0a5050; }
+  .l_net .ticker { color: #2dd4bf; }
+  .l_net-dot::before { background: #0a5050 !important; border-color: #2dd4bf !important; }
+
+  .l5 { background: #1a1020; border-color: #5a2080; }
+  .l5 .ticker { color: #d8b4fe; }
+  .l5-dot::before { background: #5a2080 !important; border-color: #d8b4fe !important; }
+
+  .l6 { background: #201a08; border-color: #7a5a08; }
+  .l6 .ticker { color: #fcd34d; }
+  .l6-dot::before { background: #7a5a08 !important; border-color: #fcd34d !important; }
+
+  .l7 { background: #0d1f1a; border-color: #0f5040; }
+  .l7 .ticker { color: #34d399; }
+  .l7-dot::before { background: #0f5040 !important; border-color: #34d399 !important; }
+
+  /* ── Mid-chain callouts ── */
+  .callout-wrap {
+    display: flex;
+    max-width: 1160px;
+    margin: 10px auto 0;
+  }
+  .callout-left-pad { width: 330px; min-width: 330px; flex-shrink: 0; }
+  .callout {
+    flex: 1;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .callout-blue { background: #0a1e30; border: 1px solid #0ea5e9; color: #94c8e8; }
+  .callout-blue strong { color: #38bdf8; }
+  .callout-amber { background: #18120a; border: 1px solid #ca8a04; color: #c8a85a; }
+  .callout-amber strong { color: #fbbf24; }
+
+  /* ── Glossary ── */
+  .glossary-section {
+    max-width: 1160px;
+    margin: 44px auto 0;
+  }
+  .glossary-section h2 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #444;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1a1a28;
+  }
+  .glossary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .glossary-item {
+    display: flex;
+    gap: 0;
+    padding: 11px 4px;
+    border-bottom: 1px solid #141420;
+    align-items: baseline;
+  }
+  .glossary-item:last-child { border-bottom: none; }
+  .glossary-item .term {
+    font-size: 12px;
+    font-weight: 700;
+    color: #a0a0c0;
+    min-width: 240px;
+    flex-shrink: 0;
+    letter-spacing: 0.2px;
+  }
+  .glossary-item .definition {
+    font-size: 12px;
+    line-height: 1.55;
+    color: #5a5a72;
+  }
+
+  /* ── Legend ── */
+  .legend {
+    max-width: 1160px;
+    margin: 28px auto 0;
+    padding: 14px 18px;
+    background: #14141e;
+    border-radius: 12px;
+    border: 1px solid #1e1e2e;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .legend-title { font-size: 11px; font-weight: 600; color: #444; text-transform: uppercase; letter-spacing: 0.8px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #777; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<h1>How an AI Chip Gets Built</h1>
+<p class="subtitle">Every company in the supply chain — from the software that designs chips to the model that runs on them</p>
+
+<div class="chain">
+
+  <!-- ══ LAYER 1: EDA ══ -->
+  <div class="layer">
+    <div class="layer-desc">
+      <div class="layer-desc-inner">
+        <div class="desc-title">What this layer is</div>
+        <div class="desc-body">Before any hardware is touched, engineers use specialized software to design chip circuits. EDA tools let designers simulate billions of transistors on a computer, verify the design works correctly, and prepare files for the fab to manufacture from. No software step → no chip.</div>
+      </div>
+    </div>
+    <div class="layer-label">EDA &amp;<br>Design Tools</div>
+    <div class="layer-content l_eda-dot">
+      <div class="card l_eda">
+        <div class="ticker">SNPS</div>
+        <div class="name">Synopsys</div>
+        <div class="role">Software used to design chip circuits before a single atom of silicon is touched. Every chip from Nvidia to Apple runs through Synopsys tools first.</div>
+      </div>
+      <div class="card l_eda">
+        <div class="ticker">CDNS</div>
+        <div class="name">Cadence Design</div>
+        <div class="role">Competing EDA suite. Also sells IP blocks and simulation tools. Deep integration with TSMC's advanced process nodes.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="arrow-desc-spacer"></div><div class="arrow-spacer"></div><div class="arrow-line">↓</div></div>
+
+  <!-- ══ LAYER 2: GPU Design ══ -->
+  <div class="layer">
+    <div class="layer-desc">
+      <div class="layer-desc-inner">
+        <div class="desc-title">What this layer is</div>
+        <div class="desc-body">These companies architect the actual chip — deciding the layout of billions of transistors, how data flows, and how memory connects. They are "fabless": they design entirely in software and send blueprints to a foundry (TSMC) to be physically built. They never touch silicon.</div>
+      </div>
+    </div>
+    <div class="layer-label">GPU Design</div>
+    <div class="layer-content l1-dot">
+      <div class="card l1">
+        <div class="ticker">NVDA</div>
+        <div class="name">Nvidia</div>
+        <div class="role">Designs the GPU (H100, B200). The brain of AI training. Doesn't manufacture anything — just designs the chip. Also owns InfiniBand networking for GPU clusters.</div>
+      </div>
+      <div class="card l1">
+        <div class="ticker">AMD</div>
+        <div class="name">AMD</div>
+        <div class="role">Competing GPU designer (MI300X, MI350). Nvidia's main rival for AI training chips. Also designs CPUs. Fabless — doesn't manufacture.</div>
+      </div>
+      <div class="card l1">
+        <div class="ticker">INTC</div>
+        <div class="name">Intel</div>
+        <div class="role">Gaudi AI accelerators. Struggling to compete but has large enterprise installed base and its own foundry. Dark horse for inference workloads.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="arrow-desc-spacer"></div><div class="arrow-spacer"></div><div class="arrow-line">↓</div></div>
+
+  <!-- ══ LAYER 3: Custom Silicon ══ -->
+  <div class="layer">
+    <div class="layer-desc">
+      <div class="layer-desc-inner">
+        <div class="desc-title">What this layer is</div>
+        <div class="desc-body">Instead of buying off-the-shelf GPUs, the largest tech companies commission custom chips optimized for their exact AI workloads. Specialist ASIC designers build these to order — often cheaper and more efficient than Nvidia's GPUs for specific tasks like inference. The hyperscalers are trying to reduce their NVDA dependency.</div>
+      </div>
+    </div>
+    <div class="layer-label">Custom Silicon<br>(ASICs)</div>
+    <div class="layer-content l_asic-dot">
+      <div class="card l_asic">
+        <div class="ticker">AVGO</div>
+        <div class="name">Broadcom</div>
+        <div class="role">Designs custom AI chips (XPUs) for Google (TPU) and Meta. Also dominates data center networking silicon. Dual exposure — arguably the #2 AI semiconductor company after Nvidia.</div>
+      </div>
+      <div class="card l_asic">
+        <div class="ticker">MRVL</div>
+        <div class="name">Marvell</div>
+        <div class="role">Designs custom AI accelerators for AWS and Microsoft. Also builds cloud-optimized networking chips. Pure-play custom silicon bet on hyperscaler capex.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="arrow-desc-spacer"></div><div class="arrow-spacer"></div><div class="arrow-line">↓</div></div>
+
+  <!-- ══ LAYER 4: HBM Memory ══ -->
+  <div class="layer">
+    <div class="layer-desc">
+      <div class="layer-desc-inner">
+        <div class="desc-title">What this layer is</div>
+        <div class="desc-body">AI chips need to move enormous amounts of data at extreme speed. HBM (High Bandwidth Memory) is physically stacked on top of the GPU die, eliminating the distance data normally has to travel. It's a separate manufactured component that must be sourced from memory specialists and integrated with the chip before it can function.</div>
+      </div>
+    </div>
+    <div class="layer-label">AI Memory<br>(HBM)</div>
+    <div class="layer-content l2-dot">
+      <div class="card l2 l2-highlight">
+        <div class="ticker">HXSCL / ADR pending</div>
+        <div class="name">SK Hynix</div>
+        <div class="role">Makes ~62% of all HBM. Dominant memory supplier — primary partner for Nvidia's H100 and B200.</div>
+      </div>
+      <div class="card l2 l2-highlight">
+        <div class="ticker">MU</div>
+        <div class="name">Micron</div>
+        <div class="role">Makes ~21% of HBM. Fast-growing #2. HBM4 now shipping. Entire 2026 supply already sold out.</div>
+        <div class="you-own">researching</div>
+      </div>
+      <div class="card l2">
+        <div class="ticker">005930.KS</div>
+        <div class="name">Samsung</div>
+        <div class="role">Makes ~17% of HBM. Largest overall memory company but behind on AI chip qualification. Catching up in 2026.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout-wrap">
+    <div class="callout-left-pad"></div>
+    <div class="callout callout-blue">
+      <strong>What is HBM and why does it matter?</strong> Every AI GPU has two parts: the processor (designed by Nvidia) and the memory (made by Micron/SK Hynix/Samsung). The memory is physically stacked <em>on top of</em> the chip — like floors of a building — using High Bandwidth Memory (HBM). Without it, the GPU can't access data fast enough to do AI math. No HBM = no AI chip.
+    </div>
+  </div>
+
+  <div class="arrow"><div class="arrow-desc-spacer"></div><div class="arrow-spacer"></div><div class="arrow-line">↓</div></div>
+
+  <!-- ══ LAYER 5: Semiconductor Equipment ══ -->
+  <div class="layer">
+    <div class="layer-desc">
+      <div class="layer-desc-inner">
+        <div class="desc-title">What this layer is</div>
+        <div class="desc-body">To etch a chip's circuit patterns at nanometer scale, fabs rely on extraordinarily precise hardware. Lithography machines project circuit designs onto silicon wafers using light. Other machines deposit ultra-thin material layers and etch away the unwanted parts. These tools must exist and be installed before a fab can manufacture anything.</div>
+      </div>
+    </div>
+    <div class="layer-label">Chip-Making<br>Equipment</div>
+    <div class="layer-content l_equip-dot">
+      <div class="card l_equip l_equip-highlight">
+        <div class="ticker">ASML</div>
+        <div class="name">ASML</div>
+        <div class="role">Makes the EUV lithography machines that etch chip circuits at nanometer scale. No ASML → no advanced chips. Total monopoly — TSMC, Samsung, and Intel all depend on them.</div>
+      </div>
+      <div class="card l_equip">
+        <div class="ticker">AMAT</div>
+        <div class="name">Applied Materials</div>
+        <div class="role">Supplies deposition, etch, and inspection equipment to every major fab. Revenue grows every time TSMC adds capacity for AI chip demand.</div>
+      </div>
+      <div class="card l_equip">
+        <div class="ticker">LRCX</div>
+        <div class="name">Lam Research</div>
+        <div class="role">Specializes in wafer etch and deposition equipment. Major TSMC supplier. Strong beneficiary of the AI-driven fab capex cycle.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout-wrap">
+    <div class="callout-left-pad"></div>
+    <div class="callout callout-amber">
+      <strong>Why ASML is the most overlooked name in AI:</strong> TSMC can't manufacture a single advanced chip without ASML's EUV machines — they cost $200M+ each, take years to build, and ASML is the only company on earth that makes them. Every AI chip (Nvidia H100, AMD MI300, Google TPU) physically could not exist without ASML. One company, one product, total global chokepoint.
+    </div>
+  </div>
+
+  <div class="arrow"><div class="arrow-desc-spacer"></div><div class="arrow-spacer"></div><div class="arrow-line">↓</div></div>
+
+  <!-- ══ LAYER 6: Chip Fab ══ -->
+  <div class="layer">
+    <div class="layer-desc">
+      <div class="layer-desc-inner">
+        <div class="desc-title">What this layer is</div>
+        <div class="desc-body">Foundries are the factories that physically manufacture chips. They take a chip designer's blueprints and — using ASML's lithography machines and other equipment — etch billions of transistors onto silicon wafers. The process requires extreme precision, clean rooms, and billions in capital. Only a handful of companies can do it at the cutting edge.</div>
+      </div>
+    </div>
+    <div class="layer-label">Chip Fab</div>
+    <div class="layer-content l3-dot">
+      <div class="card l3">
+        <div class="ticker">TSM</div>
+        <div class="name">TSMC</div>
+        <div class="role">Physically manufactures the silicon. Takes Nvidia's chip design and HBM from Micron/SK Hynix and builds the finished product. No one else can do this at this node or scale. Makes chips for Nvidia, AMD, Apple, Qualcomm, and more.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="arrow-desc-spacer"></div><div class="arrow-spacer"></div><div class="arrow-line">↓</div></div>
+
+  <!-- ══ LAYER 7: Servers ══ -->
+  <div class="layer">
+    <div class="layer-desc">
+      <div class="layer-desc-inner">
+        <div class="desc-title">What this layer is</div>
+        <div class="desc-body">A finished GPU chip is just a component — it needs to be integrated into a complete computing system before it's useful. Server makers assemble GPUs, CPUs, memory, power supplies, and cooling hardware into the rack-mounted units that data centers actually buy and install. They also handle the thermal engineering required to keep dense GPU clusters from overheating.</div>
+      </div>
+    </div>
+    <div class="layer-label">Servers &amp;<br>Assembly</div>
+    <div class="layer-content l4-dot">
+      <div class="card l4">
+        <div class="ticker">DELL</div>
+        <div class="name">Dell</div>
+        <div class="role">Builds AI server racks. Takes the finished GPU and packages it into servers for data centers. Major AI infrastructure supplier to enterprises.</div>
+        <div class="you-own">researching</div>
+      </div>
+      <div class="card l4">
+        <div class="ticker">SMCI</div>
+        <div class="name">Supermicro</div>
+        <div class="role">Nvidia's preferred partner for GPU server systems. Specializes in liquid-cooled, high-density AI racks. Higher risk/reward than Dell.</div>
+      </div>
+      <div class="card l4">
+        <div class="ticker">HPE</div>
+        <div class="name">HPE</div>
+        <div class="role">Enterprise AI server maker. Competes with Dell for large-scale deployments. Also sells GreenLake, a software platform for AI infrastructure management.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="arrow-desc-spacer"></div><div class="arrow-spacer"></div><div class="arrow-line">↓</div></div>
+
+  <!-- ══ LAYER 8: Networking ══ -->
+  <div class="layer">
+    <div class="layer-desc">
+      <div class="layer-desc-inner">
+        <div class="desc-title">What this layer is</div>
+        <div class="desc-body">AI models don't run on a single chip — they're distributed across hundreds or thousands of GPUs working in parallel. High-speed network switches connect these chips so they can share data in microseconds. The bandwidth and latency of this interconnect fabric directly determines how fast a model can train. More AI chips = more networking infrastructure needed.</div>
+      </div>
+    </div>
+    <div class="layer-label">Networking &amp;<br>Interconnect</div>
+    <div class="layer-content l_net-dot">
+      <div class="card l_net">
+        <div class="ticker">ANET</div>
+        <div class="name">Arista Networks</div>
+        <div class="role">Makes the high-speed switches connecting GPU clusters inside data centers. Every major hyperscaler runs on Arista. Most direct public-market beneficiary of AI data center buildout.</div>
+      </div>
+      <div class="card l_net">
+        <div class="ticker">CSCO</div>
+        <div class="name">Cisco</div>
+        <div class="role">Legacy networking giant pivoting to AI infrastructure. Dominant in enterprise networking and pushing into AI-specific hardware. Losing cloud market share to Arista.</div>
+      </div>
+      <div class="card l_net" style="opacity:0.7;">
+        <div class="ticker">AVGO (also here)</div>
+        <div class="name">Broadcom</div>
+        <div class="role">Broadcom's networking chips power a huge share of data center switches alongside its custom ASIC business. Primary listing at Custom Silicon layer above.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="arrow-desc-spacer"></div><div class="arrow-spacer"></div><div class="arrow-line">↓</div></div>
+
+  <!-- ══ LAYER 9: Power & Infrastructure ══ -->
+  <div class="layer">
+    <div class="layer-desc">
+      <div class="layer-desc-inner">
+        <div class="desc-title">What this layer is</div>
+        <div class="desc-body">AI data centers consume more electricity than most small cities. This layer covers the physical facilities that house GPU clusters, the electrical grid and power distribution hardware feeding them, the cooling systems keeping them from overheating, and the power generation sources (gas, nuclear, renewables) supplying the electricity. It's the physical foundation everything else sits on.</div>
+      </div>
+    </div>
+    <div class="layer-label">Power &amp;<br>Infrastructure</div>
+    <div class="layer-content l5-dot">
+      <div class="card l5">
+        <div class="ticker">PWR</div>
+        <div class="name">Quanta Services</div>
+        <div class="role">Builds and maintains electrical grid and data center power infrastructure. $2.4T opportunity pipeline. The pickaxe play on AI power demand.</div>
+        <div class="you-own">researching</div>
+      </div>
+      <div class="card l5">
+        <div class="ticker">VRT</div>
+        <div class="name">Vertiv</div>
+        <div class="role">Makes cooling and power distribution systems inside data centers. Every AI server generates enormous heat — Vertiv supplies the thermal management.</div>
+      </div>
+      <div class="card l5">
+        <div class="ticker">GEV</div>
+        <div class="name">GE Vernova</div>
+        <div class="role">Power generation equipment and grid transformers. AI data centers are driving a surge in electricity demand — GEV supplies the turbines and grid hardware to support it.</div>
+      </div>
+      <div class="card l5">
+        <div class="ticker">CEG</div>
+        <div class="name">Constellation Energy</div>
+        <div class="role">Nuclear power operator. Signing direct power purchase agreements with data centers (Microsoft, Google). The only pure-play nuclear power stock in the US.</div>
+      </div>
+      <div class="card l5">
+        <div class="ticker">IREN</div>
+        <div class="name">IREN</div>
+        <div class="role">Builds and operates data centers purpose-built for AI compute. Owns the power and the facility. Bitcoin mining alongside AI hosting.</div>
+        <div class="you-own">you own</div>
+      </div>
+      <div class="card l5">
+        <div class="ticker">CORZ</div>
+        <div class="name">Core Scientific</div>
+        <div class="role">Ex-Bitcoin miner pivoting to AI/HPC data center operator. ~590 MW contracted to CoreWeave under a 12-year, $10B deal. Highly leveraged AI infrastructure bet.</div>
+        <div class="you-own">researching</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="arrow-desc-spacer"></div><div class="arrow-spacer"></div><div class="arrow-line">↓</div></div>
+
+  <!-- ══ LAYER 10: Cloud & Compute ══ -->
+  <div class="layer">
+    <div class="layer-desc">
+      <div class="layer-desc-inner">
+        <div class="desc-title">What this layer is</div>
+        <div class="desc-body">Cloud providers pool thousands of GPUs in massive data centers and rent compute capacity by the hour. Rather than buying their own hardware (which costs hundreds of millions), most AI companies and researchers rent this capacity on demand. These are the companies that actually sit between the hardware and the AI models — they own the infrastructure and sell access to it.</div>
+      </div>
+    </div>
+    <div class="layer-label">Cloud &amp;<br>Compute</div>
+    <div class="layer-content l6-dot">
+      <div class="card l6">
+        <div class="ticker">AMZN</div>
+        <div class="name">AWS</div>
+        <div class="role">Rents GPU compute time to companies. Largest cloud provider. Also designs own custom AI chips (Trainium, Inferentia) to reduce Nvidia dependency.</div>
+        <div class="you-own">you own</div>
+      </div>
+      <div class="card l6">
+        <div class="ticker">MSFT</div>
+        <div class="name">Azure</div>
+        <div class="role">Rents GPU compute. OpenAI's primary cloud. Deep AI product integration. Also building Maia custom AI chips via Marvell.</div>
+        <div class="you-own">you own</div>
+      </div>
+      <div class="card l6">
+        <div class="ticker">CRWV</div>
+        <div class="name">CoreWeave</div>
+        <div class="role">GPU-only cloud. Purpose-built for AI workloads. More performant than AWS/Azure for training runs. Primary tenant of Core Scientific's AI data centers.</div>
+        <div class="you-own">you own</div>
+      </div>
+      <div class="card l6">
+        <div class="ticker">ORCL</div>
+        <div class="name">Oracle Cloud</div>
+        <div class="role">$300B OpenAI compute deal. Fast-growing #4 cloud, winning major enterprise AI contracts. Increasingly relevant hyperscaler.</div>
+        <div class="you-own">researching</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="arrow-desc-spacer"></div><div class="arrow-spacer"></div><div class="arrow-line">↓</div></div>
+
+  <!-- ══ LAYER 11: AI Models & Apps ══ -->
+  <div class="layer">
+    <div class="layer-desc">
+      <div class="layer-desc-inner">
+        <div class="desc-title">What this layer is</div>
+        <div class="desc-body">The end of the chain — companies that train large AI models and build products on top of them. They are the demand signal that drives everything above. Their decision to train a new model or serve more users ripples all the way back up to chip designers, memory makers, and equipment manufacturers. Their growth is why the entire supply chain is investable.</div>
+      </div>
+    </div>
+    <div class="layer-label">AI Models<br>&amp; Apps</div>
+    <div class="layer-content l7-dot">
+      <div class="card l7">
+        <div class="ticker">GOOG</div>
+        <div class="name">Google</div>
+        <div class="role">Gemini, Search AI, YouTube. Also builds its own TPU chips (via Broadcom) — more vertically integrated than any other hyperscaler.</div>
+        <div class="you-own">you own</div>
+      </div>
+      <div class="card l7">
+        <div class="ticker">META</div>
+        <div class="name">Meta</div>
+        <div class="role">Llama open-source models, AI-powered Reels/Feed ranking. One of the largest private GPU clusters in the world. Also uses Broadcom for custom silicon.</div>
+        <div class="you-own">you own</div>
+      </div>
+      <div class="card l7">
+        <div class="ticker">Private</div>
+        <div class="name">OpenAI</div>
+        <div class="role">ChatGPT, GPT-4o, o3. The single biggest driver of AI compute demand globally. Not publicly investable — Azure and Oracle are the proxy plays.</div>
+      </div>
+      <div class="card l7">
+        <div class="ticker">Private</div>
+        <div class="name">Anthropic</div>
+        <div class="role">Claude. Major AI lab and fast-growing compute buyer. Runs primarily on AWS and Google Cloud. Not publicly investable — AWS and Google are the proxies.</div>
+      </div>
+      <div class="card l7">
+        <div class="ticker">OKLO</div>
+        <div class="name">Oklo</div>
+        <div class="role">Nuclear microreactor company. Building next-gen dedicated power supply for AI data centers — the very long game on AI energy independence.</div>
+        <div class="you-own">you own</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .chain -->
+
+<!-- ══ LEGEND ══ -->
+<div class="legend">
+  <span class="legend-title">Key</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span> HBM memory layer — Micron &amp; SK Hynix</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#fbbf24;"></span> Equipment layer — ASML is the critical chokepoint</span>
+  <span class="legend-item" style="font-size:11px; color:#444;">Hover cards for details &nbsp;·&nbsp; "you own" = current position &nbsp;·&nbsp; "researching" = recent coverage &nbsp;·&nbsp; Private = not investable directly</span>
+</div>
+
+<!-- ══ GLOSSARY ══ -->
+<div class="glossary-section">
+  <h2>Key Terms</h2>
+  <div class="glossary-list">
+
+    <div class="glossary-item">
+      <div class="term">AI Accelerator</div>
+      <div class="definition">Any chip purpose-built for AI workloads. GPUs are the most common type, but custom chips like Google's TPU also qualify. Faster and more efficient than a general-purpose CPU for AI tasks.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">ASIC (Application-Specific Integrated Circuit)</div>
+      <div class="definition">A chip designed for one specific job. Google's TPU is an ASIC — optimized purely for running Google's AI models, which makes it faster and cheaper for that task than a general GPU, but useless for anything else.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">Colocation</div>
+      <div class="definition">Leasing space and power inside someone else's data center rather than building your own. CORZ and IREN's business model: they own the facility and power, and companies like CoreWeave move in as tenants.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">EDA (Electronic Design Automation)</div>
+      <div class="definition">Software used to design chips. Modern chips have billions of transistors — no human lays those out by hand. EDA tools automate the design, simulation, and verification. Synopsys and Cadence have a duopoly on this.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">EUV Lithography</div>
+      <div class="definition">The process that etches circuit patterns onto silicon wafers using extreme ultraviolet light. Allows circuits finer than a strand of DNA. ASML is the only company that makes the machines that do this.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">Fabless</div>
+      <div class="definition">A chip company that designs chips but doesn't manufacture them — sending blueprints to a foundry like TSMC instead. Nvidia, AMD, and Apple are all fabless.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">Foundry</div>
+      <div class="definition">A factory that manufactures chips for other companies. TSMC is the world's dominant foundry — they don't design chips, they just build them. Running a cutting-edge foundry requires tens of billions in capital.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">GPU (Graphics Processing Unit)</div>
+      <div class="definition">Originally built for video game graphics, GPUs are perfect for AI because they do thousands of math operations in parallel. AI training is essentially parallel math at massive scale.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">GPU Compute</div>
+      <div class="definition">Rented access to GPU processing power, billed by the hour. Instead of buying a $40,000 chip, companies rent time on one in a cloud data center. It's the raw ingredient AI companies buy to train and run their models.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">HBM (High Bandwidth Memory)</div>
+      <div class="definition">Ultra-fast memory stacked physically on top of a GPU. Shortening the distance data travels lets the chip access information in microseconds — essential for AI. No HBM means the GPU spends most of its time waiting on data.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">HPC (High-Performance Computing)</div>
+      <div class="definition">Compute-intensive workloads requiring dense clusters of specialized hardware — AI training, simulations, scientific modeling. HPC data center is increasingly just another term for AI data center. It's what CORZ and IREN are building and leasing out.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">Hyperscaler</div>
+      <div class="definition">The handful of companies operating cloud infrastructure at global scale — AWS, Azure, Google Cloud, Oracle. They spend tens of billions on GPUs and data centers annually. Their capex decisions drive demand for everything in this supply chain.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">Nanometer (nm) Node</div>
+      <div class="definition">How small a chip's transistors are. Smaller = more transistors = more powerful and efficient. TSMC's cutting edge is 2–3nm. A human hair is ~80,000nm. Smaller nodes require better (more expensive) equipment.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">Power Purchase Agreement (PPA)</div>
+      <div class="definition">A long-term contract to buy electricity at a fixed price directly from a generator. Data centers sign PPAs to lock in predictable energy costs — increasingly direct with nuclear operators like Constellation, bypassing the utility grid.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">Silicon</div>
+      <div class="definition">The raw material chips are made from. It conducts electricity under certain conditions, which makes it ideal for building transistors — the tiny on/off switches that make up all computing logic.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="term">Training vs. Inference</div>
+      <div class="definition">Training teaches an AI model — requires thousands of GPUs running for weeks. Inference runs the finished model to answer questions — less intensive per query, but done billions of times a day. Both drive GPU demand, just differently.</div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
